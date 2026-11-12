@@ -1,0 +1,45 @@
+On this store,Sur cette boutique
+Guard active,Protection active
+"Magento reads the posted region without a fallback here, so the module keeps the address form from failing.","Ici, Magento lit la région envoyée sans valeur de repli : le module évite l'échec du formulaire d'adresse."
+Not needed,Pas nécessaire
+"Magento already reads the posted region with a fallback (2.4.8 or later, or a local patch), so the module steps aside.","Magento lit déjà la région envoyée avec une valeur de repli (2.4.8 ou plus récent, ou un correctif local) : le module n'intervient pas."
+What it does,Ce qu'il fait
+Form shown again,Formulaire réaffiché
+"When an address save fails for a country without a list of regions, Magento 2.4.6 – 2.4.7 showed an error page instead of the form. The module adds the missing region field as empty, as Magento 2.4.8 does.","Quand l'enregistrement d'une adresse échoue pour un pays sans liste de régions, Magento 2.4.6 – 2.4.7 affichait une page d'erreur au lieu du formulaire. Le module ajoute le champ de région manquant, vide, comme Magento 2.4.8."
+Typed region kept,Région saisie conservée
+A region the customer typed is left as it is; only a missing field is added.,Une région saisie par le client reste telle quelle ; seul un champ manquant est ajouté.
+Steps aside,S'efface
+"Where Magento already has the fallback, the plugin changes nothing.","Là où Magento a déjà la valeur de repli, le plugin ne change rien."
+Install,Installation
+"Run setup:upgrade, then setup:di:compile in production mode. Nothing to configure.","Lancez setup:upgrade, puis setup:di:compile en mode production. Rien à configurer."
+Check,Vérification
+"In the customer account, save an address for a country without a list of regions with a required field left empty: the form comes back with the error message, not an error page.","Dans le compte client, enregistrez une adresse pour un pays sans liste de régions avec un champ obligatoire vide : le formulaire revient avec le message d'erreur, pas une page d'erreur."
+After an upgrade to 2.4.8,Après une mise à jour vers 2.4.8
+The module steps aside on its own; you can keep it or remove it.,Le module s'efface de lui-même ; vous pouvez le garder ou le retirer.
+The problem,Le problème
+"When a customer saves an address in the account and the save fails (a required field left empty, a value Magento rejects), Magento keeps the posted form in the session and shows the form again with the error. Magento 2.4.6 and 2.4.7 read the posted `region` field there without a check, in `Magento\Customer\Block\Address\Edit`.","Quand un client enregistre une adresse dans son compte et que l'enregistrement échoue (un champ obligatoire vide, une valeur refusée par Magento), Magento garde le formulaire envoyé en session et réaffiche le formulaire avec l'erreur. Magento 2.4.6 et 2.4.7 y lisent le champ `region` envoyé sans vérification, dans `Magento\Customer\Block\Address\Edit`."
+"For a country without a list of regions where the region is optional, the region input is disabled in the browser and is not posted at all. PHP raises `Undefined array key ""region""`, Magento turns it into an exception and the customer gets an error page instead of the form.","Pour un pays sans liste de régions où la région est facultative, le champ région est désactivé dans le navigateur et n'est pas envoyé du tout. PHP lève `Undefined array key ""region""`, Magento le transforme en exception et le client obtient une page d'erreur au lieu du formulaire."
+Only the failed save is affected: a valid address saves normally.,Seul l'enregistrement en échec est concerné : une adresse valide s'enregistre normalement.
+"Countries with a list of regions (Romania, France, Germany, Italy...) always post the field and are not affected.","Les pays avec une liste de régions (Roumanie, France, Allemagne, Italie...) envoient toujours le champ et ne sont pas concernés."
+"`var/log/exception.log` collects `Undefined array key ""region""` from `Block/Address/Edit.php` line 128.","`var/log/exception.log` accumule `Undefined array key ""region""` venant de `Block/Address/Edit.php` ligne 128."
+How the fix works,Fonctionnement du correctif
+"A plugin runs before the address form block reads the posted data. When the `region` field is missing, it adds it as empty, which is what Magento 2.4.8 does (`?? null`). A region the customer typed is left as it is, and nothing else in the posted data changes.","Un plugin s'exécute avant que le bloc du formulaire d'adresse lise les données envoyées. Quand le champ `region` manque, il l'ajoute vide, comme le fait Magento 2.4.8 (`?? null`). Une région saisie par le client reste telle quelle et rien d'autre ne change dans les données envoyées."
+"The class is not replaced and no Magento file is changed, so the fix survives composer updates and works next to other modules that extend the address form.",La classe n'est pas remplacée et aucun fichier Magento n'est modifié : le correctif survit aux mises à jour composer et fonctionne à côté d'autres modules qui étendent le formulaire d'adresse.
+When it does nothing,Quand il ne fait rien
+"Once per request the plugin checks the source of Magento's address form block. When it no longer reads the region unguarded (Magento 2.4.8 and later, or a local patch with the same fallback), the plugin changes nothing. The About page shows which case applies to this store.","Une fois par requête, le plugin vérifie la source du bloc Magento du formulaire d'adresse. Quand il ne lit plus la région sans vérification (Magento 2.4.8 et plus récent, ou un correctif local avec la même valeur de repli), le plugin ne change rien. La page À propos indique le cas qui s'applique à cette boutique."
+Install and check,Installation et vérification
+"Then, in a customer account, add an address for a country without a list of regions (for example the United Kingdom, when it is allowed) and leave a required field empty with the browser checks bypassed. The form comes back with the error message and no new `Edit.php` line appears in `var/log/exception.log`.","Ensuite, dans un compte client, ajoutez une adresse pour un pays sans liste de régions (par exemple le Royaume-Uni, s'il est autorisé) et laissez un champ obligatoire vide en contournant les vérifications du navigateur. Le formulaire revient avec le message d'erreur et aucune nouvelle ligne `Edit.php` n'apparaît dans `var/log/exception.log`."
+Troubleshooting,Dépannage
+Symptom,Symptôme
+Cause and fix,Cause et solution
+The error is still logged after installing,L'erreur est encore journalisée après l'installation
+In production mode the plugin list is compiled: run setup:di:compile and flush the cache.,"En mode production, la liste des plugins est compilée : lancez setup:di:compile et videz le cache."
+"About says ""Not needed"" but the error is logged",À propos indique « Pas nécessaire » mais l'erreur est journalisée
+Another file raises it. Read the file and line in the log: the module covers the customer address form only.,Un autre fichier la provoque. Lisez le fichier et la ligne dans le journal : le module couvre seulement le formulaire d'adresse client.
+SMCstylus Address Region Fix - About,SMCstylus Address Region Fix - À propos
+SMCstylus Address Region Fix - Help,SMCstylus Address Region Fix - Aide
+SMCstylus Modules,Modules SMCstylus
+Address Region Fix,Address Region Fix
+Help,Aide
+About Page,Page À propos
+About,À propos

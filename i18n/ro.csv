@@ -1,0 +1,45 @@
+On this store,Pe acest magazin
+Guard active,Protecție activă
+"Magento reads the posted region without a fallback here, so the module keeps the address form from failing.","Aici Magento citește regiunea trimisă fără variantă de rezervă, așa că modulul împiedică eroarea formularului de adresă."
+Not needed,Nu este necesar
+"Magento already reads the posted region with a fallback (2.4.8 or later, or a local patch), so the module steps aside.","Magento citește deja regiunea trimisă cu variantă de rezervă (2.4.8 sau mai nou, ori un patch local), așa că modulul nu intervine."
+What it does,Ce face
+Form shown again,Formularul reapare
+"When an address save fails for a country without a list of regions, Magento 2.4.6 – 2.4.7 showed an error page instead of the form. The module adds the missing region field as empty, as Magento 2.4.8 does.","Când salvarea unei adrese eșuează pentru o țară fără listă de regiuni, Magento 2.4.6 – 2.4.7 afișa o pagină de eroare în locul formularului. Modulul adaugă câmpul de regiune lipsă, gol, ca Magento 2.4.8."
+Typed region kept,Regiunea scrisă se păstrează
+A region the customer typed is left as it is; only a missing field is added.,Regiunea scrisă de client rămâne neschimbată; se adaugă doar câmpul lipsă.
+Steps aside,Nu intervine
+"Where Magento already has the fallback, the plugin changes nothing.","Unde Magento are deja varianta de rezervă, plugin-ul nu schimbă nimic."
+Install,Instalare
+"Run setup:upgrade, then setup:di:compile in production mode. Nothing to configure.","Rulați setup:upgrade, apoi setup:di:compile în modul producție. Nimic de configurat."
+Check,Verificare
+"In the customer account, save an address for a country without a list of regions with a required field left empty: the form comes back with the error message, not an error page.","În contul de client, salvați o adresă pentru o țară fără listă de regiuni, cu un câmp obligatoriu gol: formularul revine cu mesajul de eroare, nu cu o pagină de eroare."
+After an upgrade to 2.4.8,După actualizarea la 2.4.8
+The module steps aside on its own; you can keep it or remove it.,Modulul nu mai intervine singur; îl puteți păstra sau dezinstala.
+The problem,Problema
+"When a customer saves an address in the account and the save fails (a required field left empty, a value Magento rejects), Magento keeps the posted form in the session and shows the form again with the error. Magento 2.4.6 and 2.4.7 read the posted `region` field there without a check, in `Magento\Customer\Block\Address\Edit`.","Când un client salvează o adresă în cont și salvarea eșuează (un câmp obligatoriu gol, o valoare respinsă de Magento), Magento păstrează formularul trimis în sesiune și afișează din nou formularul cu eroarea. Magento 2.4.6 și 2.4.7 citesc acolo câmpul `region` trimis fără nicio verificare, în `Magento\Customer\Block\Address\Edit`."
+"For a country without a list of regions where the region is optional, the region input is disabled in the browser and is not posted at all. PHP raises `Undefined array key ""region""`, Magento turns it into an exception and the customer gets an error page instead of the form.","Pentru o țară fără listă de regiuni, unde regiunea e opțională, câmpul de regiune e dezactivat în browser și nu se trimite deloc. PHP ridică `Undefined array key ""region""`, Magento îl transformă în excepție și clientul primește o pagină de eroare în locul formularului."
+Only the failed save is affected: a valid address saves normally.,Este afectată doar salvarea eșuată: o adresă validă se salvează normal.
+"Countries with a list of regions (Romania, France, Germany, Italy...) always post the field and are not affected.","Țările cu listă de regiuni (România, Franța, Germania, Italia...) trimit mereu câmpul și nu sunt afectate."
+"`var/log/exception.log` collects `Undefined array key ""region""` from `Block/Address/Edit.php` line 128.","`var/log/exception.log` adună `Undefined array key ""region""` din `Block/Address/Edit.php` linia 128."
+How the fix works,Cum funcționează reparația
+"A plugin runs before the address form block reads the posted data. When the `region` field is missing, it adds it as empty, which is what Magento 2.4.8 does (`?? null`). A region the customer typed is left as it is, and nothing else in the posted data changes.","Un plugin rulează înainte ca blocul formularului de adresă să citească datele trimise. Când lipsește câmpul `region`, îl adaugă gol, exact ce face Magento 2.4.8 (`?? null`). Regiunea scrisă de client rămâne neschimbată și nimic altceva din datele trimise nu se modifică."
+"The class is not replaced and no Magento file is changed, so the fix survives composer updates and works next to other modules that extend the address form.","Clasa nu este înlocuită și niciun fișier Magento nu se modifică, deci reparația rezistă la actualizările composer și funcționează alături de alte module care extind formularul de adresă."
+When it does nothing,Când nu face nimic
+"Once per request the plugin checks the source of Magento's address form block. When it no longer reads the region unguarded (Magento 2.4.8 and later, or a local patch with the same fallback), the plugin changes nothing. The About page shows which case applies to this store.","O dată pe cerere, plugin-ul verifică sursa blocului Magento pentru formularul de adresă. Când acesta nu mai citește regiunea fără verificare (Magento 2.4.8 și mai nou, ori un patch local cu aceeași variantă de rezervă), plugin-ul nu schimbă nimic. Pagina Despre arată ce caz se aplică acestui magazin."
+Install and check,Instalare și verificare
+"Then, in a customer account, add an address for a country without a list of regions (for example the United Kingdom, when it is allowed) and leave a required field empty with the browser checks bypassed. The form comes back with the error message and no new `Edit.php` line appears in `var/log/exception.log`.","Apoi, într-un cont de client, adăugați o adresă pentru o țară fără listă de regiuni (de exemplu Regatul Unit, dacă este permis) și lăsați un câmp obligatoriu gol, ocolind verificările din browser. Formularul revine cu mesajul de eroare și în `var/log/exception.log` nu apare nicio linie nouă din `Edit.php`."
+Troubleshooting,Depanare
+Symptom,Simptom
+Cause and fix,Cauză și soluție
+The error is still logged after installing,Eroarea apare în log și după instalare
+In production mode the plugin list is compiled: run setup:di:compile and flush the cache.,În modul producție lista de plugin-uri este compilată: rulați setup:di:compile și goliți cache-ul.
+"About says ""Not needed"" but the error is logged","Despre arată „Nu este necesar”, dar eroarea apare în log"
+Another file raises it. Read the file and line in the log: the module covers the customer address form only.,O ridică alt fișier. Citiți fișierul și linia din log: modulul acoperă doar formularul de adresă al clientului.
+SMCstylus Address Region Fix - About,SMCstylus Address Region Fix - Despre
+SMCstylus Address Region Fix - Help,SMCstylus Address Region Fix - Ajutor
+SMCstylus Modules,Module SMCstylus
+Address Region Fix,Address Region Fix
+Help,Ajutor
+About Page,Pagina Despre
+About,Despre
