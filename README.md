@@ -154,6 +154,7 @@ bin/magento cache:flush
 - Repository: <https://github.com/smcstylus/magento2-address-region-fix>
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Issues: <https://github.com/smcstylus/magento2-address-region-fix/issues>
+- Packagist: <https://packagist.org/packages/smcstylus/module-address-region-fix>
 
 ## License
 
